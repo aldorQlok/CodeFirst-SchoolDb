@@ -1,5 +1,7 @@
 
 using CodeFirstDemo.Data;
+using CodeFirstDemo.DTOs.Student;
+using CodeFirstDemo.Endpoints;
 using CodeFirstDemo.Models;
 using Microsoft.EntityFrameworkCore;
 using Scalar.AspNetCore;
@@ -39,39 +41,7 @@ namespace CodeFirstDemo
 
             app.UseAuthorization();
 
-            app.MapGet("/students", (SchoolDbContext context) =>
-            {
-                var students = context.Students.ToList();
-
-                return Results.Ok(students);
-            });
-
-            app.MapGet("/students/search", (SchoolDbContext context, string name) =>
-            {
-                var students = context.Students.Where(s => s.Name == name).ToList();
-
-                return students;
-            });
-
-            app.MapGet("/students/{id}", (SchoolDbContext context, int id) =>
-            {
-                var student = context.Students.FirstOrDefault(s => s.Id == id);
-
-                if(student == null)
-                {
-                    return Results.NotFound();
-                }
-
-                return Results.Ok(student);
-            });
-
-            app.MapPost("/students", (SchoolDbContext context, Student student) => 
-            {
-                context.Students.Add(student);
-                context.SaveChanges();
-
-                return student;
-            });
+            StudentEndpoints.RegisterEndpoints(app);
 
             app.Run();
         }
